@@ -9,28 +9,22 @@ import {
   type PropsWithChildren,
 } from 'react'
 import { AudioPlayerContext } from '@/components'
-import {
-  ParticleRenderer,
-  type ParticleRendererOptions,
-} from './ParticleRenderer'
+import { ParticleSphere, type ParticleSphereOptions } from './ParticleSphere'
 import { AnalyserReader } from './AnalyserReader'
-
-import cNoiseLibShader from '@/shaders/cnoise.glsl?raw'
-import particlesVertexShader from '@/shaders/particles.vert?raw'
-import particlesFragmentShader from '@/shaders/particles.frag?raw'
 
 import './ParticleProvider.scss'
 import { noop } from '@/utils'
+import { ParticlePlane } from './ParticlePlane'
 
 export interface ParticleContext {
-  options?: ParticleRendererOptions
+  options?: ParticleSphereOptions
   setOption: (
-    key: keyof ParticleRendererOptions,
+    key: keyof ParticleSphereOptions,
     value: boolean | number | string,
   ) => void
 }
 
-const defaultOptions: ParticleRendererOptions = {
+const defaultOptions: ParticleSphereOptions = {
   fov: 70,
   positioning: 'random',
   particleTexture: 'as-tex-1',
@@ -63,11 +57,11 @@ const ParticleProvider: FC<PropsWithChildren> = ({ children }) => {
   const id = 'mp-canvas'
   const { analyser, audioReady } = useContext(AudioPlayerContext)
   const [options, setOptions] = useState(defaultOptions)
-  const renderer = useRef<ParticleRenderer>(null)
+  const renderer = useRef<ParticleSphere>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   const updateOptions = (
-    key: keyof ParticleRendererOptions,
+    key: keyof ParticleSphereOptions,
     value: boolean | number | string,
   ) =>
     setOptions((_options) => ({
@@ -76,7 +70,7 @@ const ParticleProvider: FC<PropsWithChildren> = ({ children }) => {
     }))
 
   const setOption = (
-    key: keyof ParticleRendererOptions,
+    key: keyof ParticleSphereOptions,
     value: boolean | number | string,
   ) => {
     renderer.current!.setOption(key, value)
@@ -90,12 +84,10 @@ const ParticleProvider: FC<PropsWithChildren> = ({ children }) => {
 
   useEffect(() => {
     if (audioReady) {
-      renderer.current = new ParticleRenderer(
+      renderer.current = new ParticlePlane(
         canvasRef.current!,
         new AnalyserReader(analyser!),
         options,
-        cNoiseLibShader + particlesVertexShader,
-        particlesFragmentShader,
       )
     }
   }, [audioReady])

@@ -8,7 +8,7 @@ import {
   FileErrorModal,
   Loader,
   MenuProvider,
-  ParticleMenu,
+  ParticleSphereMenu,
   ParticleProvider,
   PlaylistMenu,
   TrackInfoModal,
@@ -26,7 +26,7 @@ const App = () => {
         <MenuProvider ids={[...MODAL_IDS, ...SLIDER_MENU_IDS]}>
           <AudioCore>
             <ParticleProvider>
-              <ParticleMenu />
+              <ParticleSphereMenu />
             </ParticleProvider>
             <PlaylistMenu />
             <AppMenu />

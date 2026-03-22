@@ -10,7 +10,6 @@ import {
 import { PARTICLE_MENU_ID } from '@/constants'
 import { floor } from '@/utils'
 
-import './ParticleMenu.scss'
 import { Dropdown } from '../Dropdown/Dropdown'
 
 import {
@@ -18,11 +17,13 @@ import {
   particleDirectionOptions,
   particleTextureOptions,
   positioningOptions,
-} from './menuOptions'
+} from './sphereMenuOptions'
+
+import './ParticleMenu.scss'
 
 const fovSelector = '#rng-fov .mp-range__input'
 
-export const ParticleMenu = () => {
+export const ParticleSphereMenu = () => {
   const { toggle, isOpen } = useContext(MenuContext)
   const { options, setOption } = useContext(ParticleContext)
   const { isEditingTrack, userInitialized } = useContext(AudioPlayerContext)

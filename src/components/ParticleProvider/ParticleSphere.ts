@@ -17,7 +17,11 @@ import {
 } from '@/utils'
 import type { AnalyserReader } from './AnalyserReader'
 
-export type ParticlePositioning =
+import cNoiseLibShader from '@/shaders/cnoise.glsl?raw'
+import vertexShader from '@/shaders/particle-sphere.vert?raw'
+import fragmentShader from '@/shaders/particle-sphere.frag?raw'
+
+export type ParticleSpherePositioning =
   | 'random'
   | 'net'
   | 'banded'
@@ -26,10 +30,10 @@ export type ParticlePositioning =
   | 'ring2'
   | 'ribbons'
 
-export type ParticleRendererOptions = {
+export type ParticleSphereOptions = {
   fov: number
   particleTexture: string
-  positioning: ParticlePositioning
+  positioning: ParticleSpherePositioning
   particleDirection: number
   particleSpeed: number
   spawnRadius: number
@@ -50,13 +54,13 @@ export type ParticleRendererOptions = {
   frequencyAvgScale: number
 }
 
-export class ParticleRenderer {
+export class ParticleSphere {
   private el: HTMLCanvasElement
   private reader: AnalyserReader
   private vertexShader: string
   private fragmentShader: string
   private uniforms: Record<string, { value: boolean | number | THREE.Texture }>
-  private options: ParticleRendererOptions
+  private options: ParticleSphereOptions
   private textureLoader: THREE.TextureLoader
   private renderer?: THREE.WebGLRenderer
   private scene?: THREE.Scene
@@ -77,14 +81,12 @@ export class ParticleRenderer {
   constructor(
     el: HTMLCanvasElement,
     reader: AnalyserReader,
-    options: ParticleRendererOptions,
-    vertexShader: string,
-    fragmentShader: string,
+    options: ParticleSphereOptions,
   ) {
     this.el = el
     this.reader = reader
     this.options = options
-    this.vertexShader = vertexShader
+    this.vertexShader = cNoiseLibShader + vertexShader
     this.fragmentShader = fragmentShader
     this.textureLoader = new THREE.TextureLoader()
     this.uniforms = {}
@@ -96,11 +98,11 @@ export class ParticleRenderer {
     this.uniforms[name].value = value
   }
   setOption(
-    name: keyof ParticleRendererOptions,
+    name: keyof ParticleSphereOptions,
     value: string | number | boolean,
   ) {
     // @ts-expect-error
-    this.options[name] = value as ParticleRendererOptions[typeof name]
+    this.options[name] = value as ParticleSphereOptions[typeof name]
 
     switch (name) {
       case 'fov':
@@ -435,8 +437,11 @@ export class ParticleRenderer {
 
       this.renderer!.render(this.scene!, this.camera!)
     } catch (e) {
+      this.stop()
       console.error(e)
-      window.cancelAnimationFrame(this.frame)
     }
+  }
+  stop = () => {
+    window.cancelAnimationFrame(this.frame)
   }
 }
