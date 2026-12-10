@@ -6,7 +6,7 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "lint:css": "stylelint .",
+    "lint:css": "stylelint \"src/**/*.{css,scss}\"",
     "preview": "vite preview",
     "format": "prettier . --write",
     "typecheck": "tsc -b"
