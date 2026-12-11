@@ -7,6 +7,7 @@
     "build": "vite build",
     "lint": "eslint .",
     "lint:css": "stylelint \"src/**/*.{css,scss}\"",
+    "lint:all": "pnpm lint && pnpm lint:css",
     "preview": "vite preview",
     "format": "prettier . --write",
     "typecheck": "tsc -b"
