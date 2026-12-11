@@ -22,12 +22,14 @@ import particlesFragmentShader from '@/shaders/particles.frag?raw'
 import './ParticleProvider.scss'
 import { noop } from '@/utils'
 
+export type SetParticleOption = <K extends keyof ParticleRendererOptions>(
+  key: K,
+  value: ParticleRendererOptions[K],
+) => void
+
 export interface ParticleContext {
   options?: ParticleRendererOptions
-  setOption: (
-    key: keyof ParticleRendererOptions,
-    value: boolean | number | string,
-  ) => void
+  setOption: SetParticleOption
 }
 
 const defaultOptions: ParticleRendererOptions = {
@@ -66,21 +68,12 @@ const ParticleProvider: FC<PropsWithChildren> = ({ children }) => {
   const renderer = useRef<ParticleRenderer>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
-  const updateOptions = (
-    key: keyof ParticleRendererOptions,
-    value: boolean | number | string,
-  ) =>
+  const setOption: SetParticleOption = (key, value) => {
+    renderer.current!.setOption(key, value)
     setOptions((_options) => ({
       ..._options,
       [key]: value,
     }))
-
-  const setOption = (
-    key: keyof ParticleRendererOptions,
-    value: boolean | number | string,
-  ) => {
-    renderer.current!.setOption(key, value)
-    updateOptions(key, value)
   }
 
   const providerValue = {

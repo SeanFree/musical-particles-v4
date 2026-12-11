@@ -1,31 +1,15 @@
-import { noop } from '@/utils'
 import {
-  createContext,
   useEffect,
+  useEffectEvent,
   useState,
   type FC,
   type PropsWithChildren,
 } from 'react'
+import { MenuContext } from '@/components'
 
 export type MenuProviderProps = PropsWithChildren<{
   ids: string[]
 }>
-
-export interface IMenuContext {
-  isOpen: (id: string) => boolean
-  open: (id: string) => void
-  close: (id: string) => void
-  closeAll: () => void
-  toggle: (id: string) => void
-}
-
-export const MenuContext = createContext<IMenuContext>({
-  isOpen: () => false,
-  open: noop,
-  close: noop,
-  closeAll: noop,
-  toggle: noop,
-})
 
 export const MenuProvider: FC<MenuProviderProps> = ({ children, ids }) => {
   const initialState = ids.reduce(
@@ -51,10 +35,11 @@ export const MenuProvider: FC<MenuProviderProps> = ({ children, ids }) => {
   const closeAll = () => updateRegistry(initialState)
   const toggle = (id: string) => (isOpen(id) ? close(id) : open(id))
 
-  useEffect(() => {
-    const handleKeyDown = ({ key }: KeyboardEvent) =>
-      key === 'Escape' && closeAll()
+  const handleKeyDown = useEffectEvent(({ key }: KeyboardEvent) => {
+    if (key === 'Escape') closeAll()
+  })
 
+  useEffect(() => {
     window.addEventListener('keydown', handleKeyDown)
 
     return () => {
