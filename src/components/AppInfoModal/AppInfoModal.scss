@@ -12,7 +12,7 @@
 
   &__disclaimer {
     border-radius: $size-xl;
-    background-color: transparentize($color: $amber-4, $amount: 0.8);
+    background-color: color.adjust($amber-4, 0.8);
     margin: $space-l auto;
     max-width: 480px;
     padding: $space-xl;

@@ -3,7 +3,7 @@
   border: 1px solid $cyan-3;
   color: $white;
   cursor: pointer;
-  font-family: 'Lexend', sans-serif;
+  font-family: Lexend, sans-serif;
   font-weight: bold;
   letter-spacing: 0.5 * $space-xs;
   transition: background-color $transition-duration-s;
@@ -35,7 +35,7 @@
     background-color: transparent;
 
     &:hover {
-      background-color: transparentize($white, 0.75);
+      background-color: color.adjust($white, 0.75);
     }
   }
 

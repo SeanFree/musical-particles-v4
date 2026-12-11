@@ -56,12 +56,12 @@ $checkbox-check-area-size: $size-m;
     order: 0;
   }
 
-  &--align-right &__label:before {
+  &--align-right &__label::before {
     margin-left: $space-l;
     order: 1;
   }
 
-  &--align-right &__label:after {
+  &--align-right &__label::after {
     left: initial;
     right: -3px;
   }

@@ -13,14 +13,14 @@
     opacity: 1;
 
     .mp-loader__child {
-      animation: rotateLoaderChild 4s infinite;
+      animation: spin 4s infinite;
     }
   }
 
   &__child {
     border-radius: 50%;
     display: block;
-    filter: drop-shadow(0 0 4px transparentize($cyan-4, 0.4));
+    filter: drop-shadow(0 0 4px color.adjust($cyan-4, 0.4));
     left: 50%;
     position: fixed;
     top: 50%;
@@ -40,7 +40,7 @@
   }
 }
 
-@keyframes rotateLoaderChild {
+@keyframes spin {
   to {
     transform: translateX(-50%) translateY(-50%) rotate(360deg);
   }
