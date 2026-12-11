@@ -1,4 +1,11 @@
-import { useEffect, useContext, useMemo, useState, type FC } from 'react'
+import {
+  useEffect,
+  useContext,
+  useMemo,
+  useState,
+  type FC,
+  useEffectEvent,
+} from 'react'
 import { AudioPlayerContext, Icon, Overlay } from '@/components'
 import { classNames } from '@/utils'
 
@@ -11,23 +18,23 @@ const DropFileOverlay: FC = () => {
     'mp-drop-file-overlay': true,
     'mp-drop-file--open': isDragging,
   })
-  const stopDefault = (e: Event) => {
+  const stopDefault = useEffectEvent((e: Event) => {
     e.preventDefault()
     e.stopPropagation()
-  }
-  const onDragEnter = (e: DragEvent) => {
+  })
+  const onDragEnter = useEffectEvent((e: DragEvent) => {
     stopDefault(e)
     setIsDragging(true)
-  }
-  const onDragLeave = (e: DragEvent) => {
+  })
+  const onDragLeave = useEffectEvent((e: DragEvent) => {
     stopDefault(e)
     setIsDragging(false)
-  }
-  const onDrop = (e: DragEvent) => {
+  })
+  const onDrop = useEffectEvent((e: DragEvent) => {
     stopDefault(e)
     setIsDragging(false)
     addTracks([...e.dataTransfer!.files])
-  }
+  })
 
   useEffect(() => {
     if (userInitialized) {
