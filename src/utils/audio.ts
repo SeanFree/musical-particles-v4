@@ -1,8 +1,11 @@
-import jsmediatags from 'jsmediatags'
+import MP3Tag from 'mp3tag.js'
 import { floor } from './math'
 import { bufferToObjectURL } from './blob'
 
-export interface AudioMetadata {
+export interface AudioMetadata extends Record<
+  string,
+  string | number | undefined | null
+> {
   artwork: string | null
   artist: string
   album: string
@@ -48,35 +51,27 @@ export const audioFileReader = {
       }
     })
   },
-  getFileTags(file: File | Blob): Promise<AudioMetadata> {
-    return new Promise((resolve, reject) => {
-      jsmediatags.read(file, {
-        onSuccess(result) {
-          const {
-            tags: {
-              artist = 'Artist Unknown',
-              title = file instanceof File ? file.name : 'Title Unknown',
-              picture = null,
-              album = 'Album Unknown',
-              year = 'Year Unknown',
-              genre = 'Genre Unknown',
-            },
-          } = result
+  async getFileTags(file: File | Blob): Promise<AudioMetadata> {
+    const tags = await MP3Tag.readBlob(file)
 
-          const artwork = picture && bufferToObjectURL(picture.data)
+    const {
+      artist = 'Artist Unknown',
+      title = file instanceof File ? file.name : 'Title Unknown',
+      album = 'Album Unknown',
+      year = 'Year Unknown',
+      genre = 'Genre Unknown',
+    } = tags.v1 ?? {}
+    const { APIC } = tags.v2 ?? {}
+    const artwork = APIC?.length ? bufferToObjectURL(APIC[0]!.data) : null
 
-          resolve({
-            artwork,
-            artist,
-            album,
-            title,
-            year,
-            genre,
-          })
-        },
-        onError: reject,
-      })
-    })
+    return {
+      artist,
+      album,
+      title,
+      genre,
+      year,
+      artwork,
+    }
   },
   async readFile(file: File | Blob): Promise<AudioTrack> {
     if (!this.validate(file)) {
