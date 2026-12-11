@@ -1,21 +1,23 @@
-import { useContext, useEffect, useState, type FC } from 'react'
+import { useContext, useEffect, useEffectEvent, useState, type FC } from 'react'
 import { classNames } from '@/utils'
-import { AppControls, AudioPlayerControls, TrackInfo } from '@/components'
-import { AudioPlayerContext } from '../AudioCore/AudioCore'
+import {
+  AppControls,
+  AudioPlayerContext,
+  AudioPlayerControls,
+  TrackInfo,
+} from '@/components'
 
 import './AppMenu.scss'
 
 export const AppMenu: FC = () => {
   const { isEditingTrack, userInitialized } = useContext(AudioPlayerContext)
   const [isOpen, setIsOpen] = useState(false)
+  const [acknowledged, setAcknowledged] = useState(userInitialized)
   const tabIndex = isOpen ? 0 : -1
-  const handleKeyDown = ({ key, altKey }: KeyboardEvent) => {
-    if (!isEditingTrack) {
-      const _isOpen = !isOpen
 
-      altKey && key === 'm' && setIsOpen(_isOpen)
-      !isOpen && window.focus()
-    }
+  if (acknowledged !== userInitialized) {
+    setAcknowledged(userInitialized)
+    if (userInitialized) setIsOpen(true)
   }
 
   const classList = classNames({
@@ -23,17 +25,20 @@ export const AppMenu: FC = () => {
     [`mp-app-menu--open`]: isOpen,
   })
 
-  useEffect(() => {
-    userInitialized && setIsOpen(true)
-  }, [userInitialized])
+  const onKeyDown = useEffectEvent(({ key, altKey }: KeyboardEvent) => {
+    if (!isEditingTrack) {
+      if (altKey && key === 'm') setIsOpen(!isOpen)
+      if (!isOpen) window.focus()
+    }
+  })
 
   useEffect(() => {
     if (userInitialized) {
-      window.addEventListener('keydown', handleKeyDown)
+      window.addEventListener('keydown', onKeyDown)
 
-      return () => window.removeEventListener('keydown', handleKeyDown)
+      return () => window.removeEventListener('keydown', onKeyDown)
     }
-  }, [userInitialized, isOpen])
+  }, [userInitialized])
 
   return (
     <aside className={classList} aria-hidden={!isOpen}>
