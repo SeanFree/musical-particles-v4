@@ -1,4 +1,4 @@
-import { useEffect, useContext, useMemo, type FC } from 'react'
+import { useEffect, useContext, useMemo, type FC, useEffectEvent } from 'react'
 import {
   AudioPlayerContext,
   Button,
@@ -16,7 +16,19 @@ export const AppInfoModal: FC = () => {
   const { isEditingTrack, userInitialized, setUserInitialized } =
     useContext(AudioPlayerContext)
 
-  const handleKeyDown = ({ altKey, key }: KeyboardEvent) => {
+  const handleClose = () => {
+    if (!userInitialized) {
+      setUserInitialized(true)
+    }
+  }
+
+  const openOnMount = useEffectEvent(() => open(APP_INFO_MODAL_ID))
+
+  useEffect(() => {
+    openOnMount()
+  }, [])
+
+  const onKeyDown = useEffectEvent(({ altKey, key }: KeyboardEvent) => {
     switch (true) {
       case userInitialized && altKey && key === 'u':
         toggle(APP_INFO_MODAL_ID)
@@ -27,23 +39,13 @@ export const AppInfoModal: FC = () => {
       default:
         break
     }
-  }
-
-  const handleClose = () => {
-    if (!userInitialized) {
-      setUserInitialized(true)
-    }
-  }
+  })
 
   useEffect(() => {
-    open(APP_INFO_MODAL_ID)
+    window.addEventListener('keydown', onKeyDown)
+
+    return () => window.removeEventListener('keydown', onKeyDown)
   }, [])
-
-  useEffect(() => {
-    window.addEventListener('keydown', handleKeyDown)
-
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [toggle])
 
   return useMemo(
     () => (
