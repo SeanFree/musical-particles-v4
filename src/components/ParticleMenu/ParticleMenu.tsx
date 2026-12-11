@@ -1,4 +1,4 @@
-import { useContext, useEffect, useMemo } from 'react'
+import { useContext, useEffect, useEffectEvent, useMemo } from 'react'
 import {
   AudioPlayerContext,
   Checkbox,
@@ -9,6 +9,7 @@ import {
 } from '@/components'
 import { PARTICLE_MENU_ID } from '@/constants'
 import { floor } from '@/utils'
+import type { ParticlePositioning } from '../ParticleProvider/ParticleRenderer'
 
 import './ParticleMenu.scss'
 import { Dropdown } from '../Dropdown/Dropdown'
@@ -29,13 +30,13 @@ export const ParticleMenu = () => {
   const _isOpen = isOpen(PARTICLE_MENU_ID)
   const tabIndex = _isOpen ? 0 : -1
 
-  const handleKeyDown = ({ key, altKey }: KeyboardEvent) =>
-    !isEditingTrack && altKey && key === 'o' && toggle(PARTICLE_MENU_ID)
+  const handleKeyDown = useEffectEvent(({ key, altKey }: KeyboardEvent) => {
+    if (!isEditingTrack && altKey && key === 'o') toggle(PARTICLE_MENU_ID)
+  })
 
   useEffect(() => {
-    _isOpen
-      ? document.querySelector<HTMLElement>(fovSelector)?.focus()
-      : (document.activeElement as HTMLElement)?.blur()
+    if (_isOpen) document.querySelector<HTMLElement>(fovSelector)?.focus()
+    else (document.activeElement as HTMLElement)?.blur()
   }, [_isOpen])
 
   useEffect(() => {
@@ -44,7 +45,7 @@ export const ParticleMenu = () => {
 
       return () => window.removeEventListener('keydown', handleKeyDown)
     }
-  }, [userInitialized, toggle])
+  }, [userInitialized])
 
   return useMemo(
     () => (
@@ -80,7 +81,9 @@ export const ParticleMenu = () => {
           <li className="mp-particle-menu__item">
             <Dropdown
               className="mp-particle-menu__dropdown"
-              handleChange={(value) => setOption('positioning', value)}
+              handleChange={(value) =>
+                setOption('positioning', value as ParticlePositioning)
+              }
               id="positioning"
               labelText="Particle Positioning"
               options={positioningOptions}

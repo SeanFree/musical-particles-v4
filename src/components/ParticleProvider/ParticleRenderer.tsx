@@ -18,13 +18,7 @@ import {
 import type { AnalyserReader } from './AnalyserReader'
 
 export type ParticlePositioning =
-  | 'random'
-  | 'net'
-  | 'banded'
-  | 'swirl'
-  | 'ring'
-  | 'ring2'
-  | 'ribbons'
+  'random' | 'net' | 'banded' | 'swirl' | 'ring' | 'ring2' | 'ribbons'
 
 export type ParticleRendererOptions = {
   fov: number
@@ -61,8 +55,6 @@ export class ParticleRenderer {
   private renderer?: THREE.WebGLRenderer
   private scene?: THREE.Scene
   private camera?: THREE.PerspectiveCamera
-  private controls?: OrbitControls
-  private timer?: THREE.Timer
   private currentTexture?: THREE.Texture
   private mesh?: THREE.Points
   private material?: THREE.Material
@@ -95,20 +87,19 @@ export class ParticleRenderer {
   setUniform(name: string, value: number) {
     this.uniforms[name].value = value
   }
-  setOption(
-    name: keyof ParticleRendererOptions,
-    value: string | number | boolean,
+  setOption<K extends keyof ParticleRendererOptions>(
+    name: K,
+    value: ParticleRendererOptions[K],
   ) {
-    // @ts-expect-error
-    this.options[name] = value as ParticleRendererOptions[typeof name]
+    this.options[name] = value
 
     switch (name) {
       case 'fov':
-        this.camera!.fov = value as number
+        this.camera!.fov = this.options.fov
         this.camera!.updateProjectionMatrix()
         break
       case 'particleTexture':
-        this.loadTexture(value as string)
+        this.loadTexture(this.options.particleTexture)
         break
       default:
         break
@@ -116,7 +107,6 @@ export class ParticleRenderer {
   }
   async setup() {
     this._run = this.run.bind(this)
-    this.timer = new THREE.Timer()
 
     this.scene = new THREE.Scene()
 
@@ -139,7 +129,7 @@ export class ParticleRenderer {
     )
     this.camera.position.z = 400
 
-    this.controls = new OrbitControls(this.camera!, this.renderer!.domElement)
+    new OrbitControls(this.camera!, this.renderer!.domElement)
   }
   createRenderer() {
     this.renderer = new THREE.WebGLRenderer({
@@ -154,65 +144,66 @@ export class ParticleRenderer {
     this.ages = new Attributes(this.particleCount, ['age', 'life'])
   }
   createPosition(i: number): [number, number, number] {
-    let r, p, t, td, x, y, z
+    let p, t, td, x, y, z
 
-    r = this.options.spawnRadius + randRange(0.5 * this.options.spawnSpread)
+    const r =
+      this.options.spawnRadius + randRange(0.5 * this.options.spawnSpread)
 
     switch (this.options.positioning) {
       case 'random':
-        ;((t = rand(TAU)),
-          (z = randRange(1)),
-          (p = sqrt(1 - z * z)),
-          (x = r * p * cos(t)),
-          (y = r * p * sin(t)))
+        t = rand(TAU)
+        z = randRange(1)
+        p = sqrt(1 - z * z)
+        x = r * p * cos(t)
+        y = r * p * sin(t)
         break
       case 'net':
-        ;((t = (i / this.particleCount) * TAU),
-          (td = i * 0.01),
-          (z = sin(td)),
-          (p = sqrt(1 - z * z)),
-          (x = r * p * cos(t + td)),
-          (y = r * p * sin(t + td)))
+        t = (i / this.particleCount) * TAU
+        td = i * 0.01
+        z = sin(td)
+        p = sqrt(1 - z * z)
+        x = r * p * cos(t + td)
+        y = r * p * sin(t + td)
         break
       case 'banded':
-        ;((t = (i / this.particleCount) * TAU),
-          (td = i * 0.01),
-          (z = sin(td)),
-          (p = sqrt(1 - z * z)),
-          (x = r * p * cos(t)),
-          (y = r * p * sin(t)))
+        t = (i / this.particleCount) * TAU
+        td = i * 0.01
+        z = sin(td)
+        p = sqrt(1 - z * z)
+        x = r * p * cos(t)
+        y = r * p * sin(t)
         break
       case 'swirl':
-        ;((t = (i / this.particleCount) * TAU),
-          (td = tan(t * 16)),
-          (z = atan(td)),
-          (p = sqrt(1 - z * z)),
-          (x = r * p * cos(t + td)),
-          (y = r * p * sin(t + td)))
+        t = (i / this.particleCount) * TAU
+        td = tan(t * 16)
+        z = atan(td)
+        p = sqrt(1 - z * z)
+        x = r * p * cos(t + td)
+        y = r * p * sin(t + td)
         break
       case 'ring':
-        ;((t = (i / this.particleCount) * TAU),
-          (td = i * 0.05),
-          (z = cos(td) * sin(td)),
-          (p = sqrt(1 - z * z)),
-          (x = r * p * cos(t)),
-          (y = r * p * sin(t)))
+        t = (i / this.particleCount) * TAU
+        td = i * 0.05
+        z = cos(td) * sin(td)
+        p = sqrt(1 - z * z)
+        x = r * p * cos(t)
+        y = r * p * sin(t)
         break
       case 'ring2':
-        ;((t = (i / this.particleCount) * TAU),
-          (td = i * 0.02),
-          (z = cos(td) * sin(td)),
-          (p = sqrt(1 - z * z)),
-          (x = r * p * cos(t + td)),
-          (y = r * p * sin(t + td)))
+        t = (i / this.particleCount) * TAU
+        td = i * 0.02
+        z = cos(td) * sin(td)
+        p = sqrt(1 - z * z)
+        x = r * p * cos(t + td)
+        y = r * p * sin(t + td)
         break
       case 'ribbons':
-        ;((t = (i / this.particleCount) * TAU),
-          (td = sin(2 * t * cos(6 * t))),
-          (z = cos(4 * t * sin(3 * t))),
-          (p = sqrt(1 - z * z)),
-          (x = r * p * cos(t + td)),
-          (y = r * p * sin(t + td)))
+        t = (i / this.particleCount) * TAU
+        td = sin(2 * t * cos(6 * t))
+        z = cos(4 * t * sin(3 * t))
+        p = sqrt(1 - z * z)
+        x = r * p * cos(t + td)
+        y = r * p * sin(t + td)
         break
       default:
         break
@@ -223,10 +214,7 @@ export class ParticleRenderer {
     return [x!, y!, z!]
   }
   createAge() {
-    let age, life
-
-    age = 0
-    life =
+    const life =
       clamp(
         rand(this.options.particleLifeMax - this.options.particleLifeMin) +
           this.options.particleLifeMin,
@@ -234,9 +222,10 @@ export class ParticleRenderer {
         this.options.particleLifeMax,
       ) | 0
 
-    return [age, life]
+    return [0, life]
   }
   async createMesh() {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias
     const self = this
 
     await this.loadTexture(this.options.particleTexture)
@@ -288,7 +277,7 @@ export class ParticleRenderer {
       },
     }
 
-    this.material = new THREE.ShaderMaterial({
+    this.material = new THREE.RawShaderMaterial({
       vertexShader: this.vertexShader,
       fragmentShader: this.fragmentShader,
       blending: THREE.AdditiveBlending,
@@ -359,8 +348,8 @@ export class ParticleRenderer {
   }
   sortPositions() {
     // https://github.com/mrdoob/three.js/blob/master/examples/webgl_custom_attributes_points2.html#L166
-    let vector = new THREE.Vector3()
-    let matrix = new THREE.Matrix4()
+    const vector = new THREE.Vector3()
+    const matrix = new THREE.Matrix4()
 
     matrix.multiplyMatrices(
       this.camera!.projectionMatrix,
@@ -369,19 +358,19 @@ export class ParticleRenderer {
     matrix.multiply(this.mesh!.matrixWorld)
 
     let index = this.geometry!.getIndex()
-    let positions = this.geometry!.getAttribute('position').array
-    let length = positions.length / 3
+    const positions = this.geometry!.getAttribute('position').array
+    const length = positions.length / 3
 
     if (index === null) {
       let i = 0
-      let array = new Uint16Array(Array.from({ length }, () => i++))
+      const array = new Uint16Array(Array.from({ length }, () => i++))
 
       index = new THREE.BufferAttribute(array, 1)
 
       this.geometry!.setIndex(index)
     }
 
-    let sortArray = []
+    const sortArray = []
 
     for (let i = 0; i < length; i++) {
       vector.fromArray(positions, i * 3)
@@ -392,7 +381,7 @@ export class ParticleRenderer {
 
     sortArray.sort((a, b) => b[0] - a[0])
 
-    let indices = index.array
+    const indices = index.array
 
     for (let i = 0; i < length; i++) {
       indices[i] = sortArray[i][1]
