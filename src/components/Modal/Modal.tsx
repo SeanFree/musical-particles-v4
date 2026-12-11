@@ -41,9 +41,8 @@ export const Modal: FC<ModalProps> = ({
   }
 
   useEffect(() => {
-    _isOpen
-      ? closeRef.current && closeRef.current.focus()
-      : (document.activeElement as HTMLElement)?.blur()
+    if (_isOpen) closeRef.current?.focus()
+    else (document.activeElement as HTMLElement)?.blur()
   }, [_isOpen])
 
   return (
