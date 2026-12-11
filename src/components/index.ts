@@ -1,5 +1,7 @@
-export { AudioPlayerContext, AudioCore } from './AudioCore/AudioCore'
-export { MenuContext, MenuProvider } from './MenuProvider/MenuProvider'
+export { AudioCore } from './AudioCore/AudioCore'
+export { AudioPlayerContext } from './AudioCore/AudioPlayerContext'
+export { MenuContext } from './MenuProvider/MenuContext'
+export { MenuProvider } from './MenuProvider/MenuProvider'
 export {
   ParticleContext,
   ParticleProvider,

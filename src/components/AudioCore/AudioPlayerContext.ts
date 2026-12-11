@@ -1,0 +1,36 @@
+import { noop } from '@/utils'
+import { createContext } from 'react'
+import type { IAudioPlayerContext } from './AudioCore'
+
+export const AudioPlayerContext = createContext<IAudioPlayerContext>({
+  analyser: undefined,
+  setIsLoading: noop,
+  isLoading: false,
+  isPlaying: false,
+  audioReady: false,
+  play: noop,
+  pause: noop,
+  skip: noop,
+  skipNext: noop,
+  skipPrev: noop,
+  playthroughType: 'repeat',
+  changePlaythroughType: noop,
+  gain: 0,
+  changeGain: noop,
+  currentTime: 0,
+  changeTime: noop,
+  trackList: [],
+  currentTrack: undefined,
+  playlistIndex: -1,
+  addTracks: noop,
+  trackToDelete: undefined,
+  deleteTrack: noop,
+  setTrackToDelete: noop,
+  isEditingTrack: false,
+  setIsEditingTrack: noop,
+  updateTrackInfo: noop,
+  errorFiles: [],
+  setErrorFiles: noop,
+  userInitialized: false,
+  setUserInitialized: noop,
+})
