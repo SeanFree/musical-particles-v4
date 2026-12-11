@@ -1,4 +1,4 @@
-import { useContext, useEffect, useMemo, type FC } from 'react'
+import { useContext, useEffect, useEffectEvent, useMemo, type FC } from 'react'
 import { AudioPlayerContext, Icon } from '@/components'
 
 const PlaythroughControl: FC<{ tabIndex?: number }> = ({ tabIndex = 0 }) => {
@@ -9,8 +9,9 @@ const PlaythroughControl: FC<{ tabIndex?: number }> = ({ tabIndex = 0 }) => {
     playthroughType,
     userInitialized,
   } = useContext(AudioPlayerContext)
-  const handleKeyDown = ({ key, ctrlKey }: KeyboardEvent) =>
-    !isEditingTrack && ctrlKey && key === 't' && changePlaythroughType()
+  const handleKeyDown = useEffectEvent(({ key, ctrlKey }: KeyboardEvent) => {
+    if (!isEditingTrack && ctrlKey && key === 't') changePlaythroughType()
+  })
 
   useEffect(() => {
     if (userInitialized) {
