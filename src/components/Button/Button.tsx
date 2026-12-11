@@ -12,7 +12,7 @@ export interface ButtonProps {
   ariaLabelText: string
   className?: string
   handleClick?: () => void
-  handleKeyDown?: () => {}
+  handleKeyDown?: () => void
   id: string
   rounded?: boolean
   size?: ButtonSize
