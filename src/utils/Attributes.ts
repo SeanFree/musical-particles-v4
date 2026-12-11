@@ -25,13 +25,13 @@ export class Attributes {
   }
 
   set(a: number[], i: number, normalize = false) {
-    normalize && (i *= this.spread)
+    if (normalize) i *= this.spread
 
     this.values.set(a, i)
   }
 
   get(i: number, normalize = false) {
-    normalize && (i *= this.spread)
+    if (normalize) i *= this.spread
 
     return [...this.values.slice(i, i + this.spread)] as ArrayWithLength<
       this['spread'],

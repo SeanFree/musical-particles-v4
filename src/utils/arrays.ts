@@ -12,8 +12,7 @@ export interface ArrayWithLength<N extends number, T> extends Array<T> {
 
 Float32Array.prototype.get = function (index = 0, spread = 0) {
   const t = index + spread
-
-  let r = []
+  const r = []
 
   for (let i = index; i < t; i++) {
     r.push(this[i])
@@ -22,12 +21,11 @@ Float32Array.prototype.get = function (index = 0, spread = 0) {
   return r
 }
 
-export const shuffle = (arr: any[]) => arr.slice().sort(() => randRange(1))
+export const shuffle = <T = unknown>(arr: T[]) =>
+  arr.slice().sort(() => randRange(1))
 
-export const sortByAsc = <
-  T extends Record<any, any>[],
-  K extends keyof T[number],
->(
-  arr: T,
+export const sortByAsc = <T extends object, K extends keyof T>(
+  arr: T[],
   key: K,
-): T => arr.slice().sort((a, b) => `${a[key]}`.localeCompare(`${b[key]}`)) as T
+): T[] =>
+  arr.slice().sort((a, b) => `${a[key]}`.localeCompare(`${b[key]}`)) as T[]
