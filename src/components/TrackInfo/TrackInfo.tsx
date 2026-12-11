@@ -1,4 +1,4 @@
-import { useContext, useEffect, useMemo, type FC } from 'react'
+import { useContext, useEffect, useEffectEvent, useMemo, type FC } from 'react'
 import { AudioPlayerContext, Button, Icon, MenuContext } from '@/components'
 import { TRACK_INFO_MODAL_ID } from '@/constants'
 
@@ -9,8 +9,9 @@ export const TrackInfo: FC<{ tabIndex?: number }> = ({ tabIndex = 0 }) => {
     useContext(AudioPlayerContext)
   const { open, isOpen, toggle } = useContext(MenuContext)
   const _isOpen = isOpen(TRACK_INFO_MODAL_ID)
-  const handleKeyDown = ({ key, altKey }: KeyboardEvent) =>
-    altKey && key === 'i' && toggle(TRACK_INFO_MODAL_ID)
+  const handleKeyDown = useEffectEvent(({ key, altKey }: KeyboardEvent) => {
+    if (altKey && key === 'i') toggle(TRACK_INFO_MODAL_ID)
+  })
 
   useEffect(() => {
     if (userInitialized) {
@@ -18,7 +19,7 @@ export const TrackInfo: FC<{ tabIndex?: number }> = ({ tabIndex = 0 }) => {
 
       return () => window.removeEventListener('keydown', handleKeyDown)
     }
-  }, [userInitialized, toggle])
+  }, [userInitialized])
 
   return useMemo(
     () => (
