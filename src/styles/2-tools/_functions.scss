@@ -6,5 +6,5 @@ $layers: (
 );
 
 @function z($name) {
-  @return map-get($layers, $name);
+  @return map.get($layers, $name);
 }
