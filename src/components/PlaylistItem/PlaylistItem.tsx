@@ -70,8 +70,8 @@ export const PlaylistItem: FC<PlaylistItemProps> = ({
   }
 
   const handleInputKeyDown: KeyboardEventHandler = ({ key }) => {
-    key === 'Escape' && cancelEdits()
-    key === 'Enter' && toggleEdit()
+    if (key === 'Escape') cancelEdits()
+    if (key === 'Enter') toggleEdit()
   }
 
   const handlePlaybackClick = () =>
@@ -111,8 +111,8 @@ export const PlaylistItem: FC<PlaylistItemProps> = ({
   })
 
   useEffect(() => {
-    isEditing && titleInputRef.current!.focus()
-    !isEditing &&
+    if (isEditing) titleInputRef.current!.focus()
+    else
       updateTrackInfo(index, formData.title || title, formData.artist || artist)
   }, [isEditing])
 

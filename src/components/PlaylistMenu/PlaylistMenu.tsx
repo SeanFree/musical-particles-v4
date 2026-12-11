@@ -4,7 +4,6 @@ import {
   useMemo,
   useRef,
   type ChangeEvent,
-  type ChangeEventHandler,
   type FC,
   type KeyboardEventHandler,
 } from 'react'
@@ -71,9 +70,8 @@ export const PlaylistMenu: FC = () => {
   }
 
   useEffect(() => {
-    _isOpen
-      ? trackLabel.current && trackLabel.current.focus()
-      : (document.activeElement as HTMLElement)!.blur()
+    if (_isOpen) trackLabel.current?.focus()
+    else (document.activeElement as HTMLElement)!.blur()
   }, [_isOpen])
 
   useEffect(() => {
@@ -82,12 +80,12 @@ export const PlaylistMenu: FC = () => {
 
       return () => window.removeEventListener('keydown', handleKeyDown)
     }
-  }, [userInitialized, toggle])
+  }, [userInitialized])
 
   useEffect(() => {
     if (userInitialized) {
       close(APP_INFO_MODAL_ID)
-      !trackList.length && loadStarterTracks()
+      if (!trackList.length) loadStarterTracks()
     }
   }, [trackList, userInitialized])
 
