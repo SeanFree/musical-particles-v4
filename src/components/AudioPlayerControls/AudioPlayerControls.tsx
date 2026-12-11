@@ -19,13 +19,13 @@ export const AudioPlayerControls: FC<{ tabIndex?: number }> = ({
           <PlaythroughControl tabIndex={tabIndex} />
         </li>
         <li className="mp-audio-controls__item">
-          <SkipControl tabIndex={tabIndex} type="previous" />
+          <SkipControl tabIndex={tabIndex} direction="backward" />
         </li>
         <li className="mp-audio-controls__item">
           <PlaybackControl tabIndex={tabIndex} />
         </li>
         <li className="mp-audio-controls__item">
-          <SkipControl tabIndex={tabIndex} type="next" />
+          <SkipControl tabIndex={tabIndex} direction="forward" />
         </li>
         <li className="mp-audio-controls__item">
           <VolumeControl tabIndex={tabIndex} />

@@ -1,21 +1,25 @@
-import { useContext, useEffect, useMemo, type FC } from 'react'
+import { useContext, useEffect, useEffectEvent, useMemo, type FC } from 'react'
 import { AudioPlayerContext, Icon } from '@/components'
 
 export interface SkipControlProps {
   tabIndex?: number
-  type: 'previous' | 'next'
+  direction: 'backward' | 'forward'
 }
 
-export const SkipControl: FC<SkipControlProps> = ({ tabIndex = 0, type }) => {
-  const iconName = `skip_${type}`
+export const SkipControl: FC<SkipControlProps> = ({
+  tabIndex = 0,
+  direction,
+}) => {
+  const iconName = direction === 'backward' ? 'skip_previous' : 'skip_next'
   const { playlistIndex, skipPrev, skipNext, trackList, userInitialized } =
     useContext(AudioPlayerContext)
-  const handleKeyDown =
-    type === 'previous'
-      ? ({ key, ctrlKey }: KeyboardEvent) =>
-          ctrlKey && key === 'ArrowLeft' && skipPrev()
-      : ({ key, ctrlKey }: KeyboardEvent) =>
-          ctrlKey && key === 'ArrowRight' && skipNext()
+  const handleKeyDown = useEffectEvent(({ key, ctrlKey }: KeyboardEvent) => {
+    if (direction === 'backward') {
+      if (ctrlKey && key === 'ArrowLeft') skipPrev()
+    } else {
+      if (ctrlKey && key === 'ArrowRight') skipNext()
+    }
+  })
 
   useEffect(() => {
     if (userInitialized) {
@@ -29,7 +33,7 @@ export const SkipControl: FC<SkipControlProps> = ({ tabIndex = 0, type }) => {
     () => (
       <button
         className="mp-audio-controls__control mp-reactive-control mp-focus-highlight"
-        onClick={type === 'previous' ? skipPrev : skipNext}
+        onClick={direction === 'backward' ? skipPrev : skipNext}
         tabIndex={tabIndex}
       >
         <Icon name={iconName} size="m" />

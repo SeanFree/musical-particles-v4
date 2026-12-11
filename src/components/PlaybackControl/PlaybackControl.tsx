@@ -1,6 +1,7 @@
 import {
   useContext,
   useEffect,
+  useEffectEvent,
   useMemo,
   useRef,
   type FC,
@@ -14,8 +15,11 @@ const PlaybackControl: FC<PropsWithChildren<{ tabIndex: number }>> = ({
   const { isPlaying, play, pause, userInitialized } =
     useContext(AudioPlayerContext)
   const btnRef = useRef<HTMLButtonElement>(null)
-  const handleKeyDown = (e: KeyboardEvent) =>
-    e.ctrlKey && e.key === ' ' && (isPlaying ? pause : play)()
+  const handleKeyDown = useEffectEvent((e: KeyboardEvent) => {
+    if (e.ctrlKey && e.key === ' ')
+      if (isPlaying) pause()
+      else play()
+  })
 
   useEffect(() => {
     if (userInitialized) {

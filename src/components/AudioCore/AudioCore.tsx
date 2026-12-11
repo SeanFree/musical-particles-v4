@@ -1,5 +1,4 @@
 import {
-  createContext,
   useEffect,
   useContext,
   useRef,
@@ -7,7 +6,7 @@ import {
   type FC,
   type PropsWithChildren,
 } from 'react'
-import { MenuContext } from '@/components'
+import { AudioPlayerContext, MenuContext } from '@/components'
 import {
   FILE_ERROR_MODAL_ID,
   MAX_DB,
@@ -16,13 +15,7 @@ import {
   FFT_SIZE,
   START_GAIN,
 } from '@/constants'
-import {
-  audioFileReader,
-  noop,
-  shuffle,
-  sortByAsc,
-  type AudioTrack,
-} from '@/utils'
+import { audioFileReader, shuffle, sortByAsc, type AudioTrack } from '@/utils'
 
 export type PlaythroughType = 'repeat' | 'repeat_one' | 'shuffle'
 
@@ -65,39 +58,6 @@ const playthroughOptions: PlaythroughType[] = [
   'shuffle',
 ]
 const audioId = 'mp-audio-core'
-
-export const AudioPlayerContext = createContext<IAudioPlayerContext>({
-  analyser: undefined,
-  setIsLoading: noop,
-  isLoading: false,
-  isPlaying: false,
-  audioReady: false,
-  play: noop,
-  pause: noop,
-  skip: noop,
-  skipNext: noop,
-  skipPrev: noop,
-  playthroughType: 'repeat',
-  changePlaythroughType: noop,
-  gain: 0,
-  changeGain: noop,
-  currentTime: 0,
-  changeTime: noop,
-  trackList: [],
-  currentTrack: undefined,
-  playlistIndex: -1,
-  addTracks: noop,
-  trackToDelete: undefined,
-  deleteTrack: noop,
-  setTrackToDelete: noop,
-  isEditingTrack: false,
-  setIsEditingTrack: noop,
-  updateTrackInfo: noop,
-  errorFiles: [],
-  setErrorFiles: noop,
-  userInitialized: false,
-  setUserInitialized: noop,
-})
 
 export const AudioCore: FC<PropsWithChildren> = ({ children }) => {
   const el = useRef<HTMLAudioElement>(null)
@@ -163,8 +123,8 @@ export const AudioCore: FC<PropsWithChildren> = ({ children }) => {
   }
 
   const deleteTrack = () => {
-    trackToDelete!.index === currentTrack?.index && skipNext()
-    trackToDelete!.index! <= playlistIndex &&
+    if (trackToDelete!.index === currentTrack?.index) skipNext()
+    if (trackToDelete!.index! <= playlistIndex)
       setPlaylistIndex(playlistIndex - 1)
 
     setTrackList((_trackList) =>
@@ -181,7 +141,7 @@ export const AudioCore: FC<PropsWithChildren> = ({ children }) => {
   const addTracks = async (files: (File | Blob)[]) => {
     setIsLoading(true)
 
-    let _errorFiles: (File | Blob)[] = []
+    const errored: (File | Blob)[] = []
 
     const newTracks = (await Promise.all(
       files
@@ -191,14 +151,14 @@ export const AudioCore: FC<PropsWithChildren> = ({ children }) => {
 
             return track
           } catch {
-            _errorFiles.push(file)
+            errored.push(file)
           }
         })
         .filter(Boolean),
     )) as AudioTrack[]
 
-    if (_errorFiles.length) {
-      setErrorFiles(_errorFiles)
+    if (errored.length) {
+      setErrorFiles(errored)
       open(FILE_ERROR_MODAL_ID)
     }
 
@@ -246,14 +206,17 @@ export const AudioCore: FC<PropsWithChildren> = ({ children }) => {
 
   const unshuffleTrackList = () =>
     setTrackList((_trackList) => {
-      const newTrackList = sortByAsc(_trackList, 'index')
+      const newTrackList = sortByAsc<AudioTrack, keyof AudioTrack>(
+        _trackList,
+        'index',
+      )
       const index = newTrackList.findIndex(
         ({ index }) => index === currentTrack!.index,
       )
 
       setPlaylistIndex(index)
 
-      return newTrackList
+      return newTrackList as AudioTrack[]
     })
 
   const skip = (index: number) => {
