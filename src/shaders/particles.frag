@@ -1,3 +1,6 @@
+precision highp float;
+precision mediump int;
+
 uniform float u_hueRange;
 uniform float u_hueStart;
 uniform float u_bass;
@@ -25,11 +28,7 @@ void main() {
   float mid = .5;
   float rot = v_age.x * .01 + (v_frequency * 2.);
 
-  vec2 pointCoord =
-    vec2(
-      cos(rot) * (gl_PointCoord.x - mid) + sin(rot) * (gl_PointCoord.y - mid) + mid, 
-      -sin(rot) * (gl_PointCoord.x - mid) + cos(rot) * (gl_PointCoord.y - mid) + mid
-    );
+  vec2 pointCoord = vec2(cos(rot) * (gl_PointCoord.x - mid) + sin(rot) * (gl_PointCoord.y - mid) + mid, -sin(rot) * (gl_PointCoord.x - mid) + cos(rot) * (gl_PointCoord.y - mid) + mid);
 
   float saturation = .25 + (.55 * v_frequency);
   float luminosity = .35 + (.15 * u_bass);
